@@ -28,7 +28,7 @@ label{font-size:12px;color:#647184;display:block;margin:12px 0 6px}input,select{
 .pill{font-size:11px;background:#f4f0e8;color:#8b7047;padding:5px 9px;border-radius:20px}.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13px}
 .toolbar{display:flex;gap:8px;margin-bottom:12px}.toolbar>*{flex:1}
 .danger{color:var(--red);background:#fff0f0;border:0;border-radius:10px;padding:8px 10px;font-size:12px}
-.notice{font-size:11px;line-height:1.5;color:#7b8796;background:#f7f8fa;padding:12px;border-radius:12px;margin-top:12px}
+.notice{font-size:11px;line-height:1.5;color:#7b8796;background:#f7f8fa;padding:12px;border-radius:12px;margin-top:12px}.account-card{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.account-card:last-child{border:0}.account-icon{width:42px;height:42px;border-radius:14px;background:#f1f3f7;display:grid;place-items:center;font-size:19px}.account-meta{flex:1;min-width:0}.account-meta b{display:block;font-size:14px}.account-meta small{font-size:11px;color:var(--muted)}.account-balance{font-weight:750;font-size:14px;white-space:nowrap}
 @media(min-width:600px){main{padding-top:24px}.balance{font-size:38px}}
 </style>
 </head>
@@ -54,6 +54,7 @@ label{font-size:12px;color:#647184;display:block;margin:12px 0 6px}input,select{
     <input type="hidden" id="txType" value="expense">
     <label>Số tiền (VNĐ)</label><input id="amount" type="number" min="1" step="1000" placeholder="Ví dụ: 150000" required>
     <div class="form-grid"><div><label>Danh mục</label><select id="category"></select></div><div><label>Ngày</label><input id="date" type="date" required></div></div>
+    <label>Tài khoản</label><select id="txAccount"><option value="">Chưa gắn tài khoản</option></select>
     <label>Nội dung</label><input id="note" maxlength="80" placeholder="Ví dụ: Ăn trưa, tiền xăng...">
     <div class="actions"><button type="button" class="secondary" onclick="showView('home')">Hủy</button><button class="primary" style="flex:2" type="submit">Lưu giao dịch</button></div>
    </form>
@@ -63,6 +64,24 @@ label{font-size:12px;color:#647184;display:block;margin:12px 0 6px}input,select{
   <div class="section-head"><h2>Lịch sử giao dịch</h2><span class="muted" id="txCount"></span></div>
   <div class="toolbar"><select id="filterMonth" aria-label="Lọc tháng"></select><select id="filterType" aria-label="Lọc loại"><option value="all">Tất cả</option><option value="income">Khoản thu</option><option value="expense">Khoản chi</option></select></div>
   <div class="card" id="allList"></div>
+ </section>
+ <section class="view" id="accountsView">
+  <div class="section-head"><h2>Tài khoản & tài sản</h2><span class="pill">Số dư ban đầu</span></div>
+  <div class="card">
+   <div class="budget-row"><b>Tổng tài sản tiền hiện có</b><span class="muted">VNĐ</span></div>
+   <h1 id="assetTotal" style="color:var(--navy);font-size:27px;margin:10px 0 4px">0 ₫</h1>
+   <div class="muted">Tổng số dư các tài khoản, sau khi cộng trừ giao dịch mới được gắn tài khoản.</div>
+  </div>
+  <div class="section-head"><h2>Các tài khoản của anh</h2><button class="muted" style="border:0;background:none" onclick="openAccountForm()">＋ Thêm</button></div>
+  <div class="card" id="accountList"></div>
+  <div class="card" id="accountFormCard" style="display:none">
+   <b>Thêm tài khoản</b>
+   <label>Tên tài khoản</label><input id="accountName" maxlength="40" placeholder="Ví dụ: Tiền mặt, MB Bank, MoMo">
+   <div class="form-grid"><div><label>Loại tài sản</label><select id="accountType"><option value="cash">Tiền mặt</option><option value="bank">Ngân hàng</option><option value="savings">Tiết kiệm</option><option value="wallet">Ví điện tử</option><option value="investment">Đầu tư</option><option value="other">Khác</option></select></div><div><label>Số dư hiện có (VNĐ)</label><input id="accountOpening" type="number" min="0" step="1000" placeholder="0"></div></div>
+   <div class="notice">Nhập số dư thực tế tại thời điểm bắt đầu dùng HUNG FINANCE. Đây là số dư ban đầu, không phải khoản thu nhập mới.</div>
+   <div class="actions"><button class="secondary" onclick="closeAccountForm()">Hủy</button><button class="primary" style="flex:2" onclick="saveAccount()">Lưu tài khoản</button></div>
+  </div>
+  <div class="notice">Giao dịch mới có thể gắn với một tài khoản để cập nhật số dư. Giao dịch cũ chưa gắn tài khoản sẽ không tự động làm thay đổi số dư.</div>
  </section>
  <section class="view" id="settingsView">
   <div class="section-head"><h2>Cài đặt tài chính</h2></div>
@@ -82,6 +101,7 @@ label{font-size:12px;color:#647184;display:block;margin:12px 0 6px}input,select{
 <nav>
  <button class="active" data-view="home" onclick="showView('home')"><span class="ni">⌂</span>Tổng quan</button>
  <button data-view="transactions" onclick="showView('transactions')"><span class="ni">▤</span>Giao dịch</button>
+ <button data-view="accounts" onclick="showView('accounts')"><span class="ni">▣</span>Tài khoản</button>
  <button data-view="form" onclick="openForm('expense')"><span class="ni">＋</span>Thêm mới</button>
  <button data-view="settings" onclick="showView('settings')"><span class="ni">⚙</span>Cài đặt</button>
 </nav>
@@ -89,7 +109,7 @@ label{font-size:12px;color:#647184;display:block;margin:12px 0 6px}input,select{
 const KEY='hung_finance_v1';
 const cats={income:['Lương','Thưởng','Thu nhập khác'],expense:['Ăn uống','Di chuyển','Mua sắm','Hóa đơn','Nhà ở','Sức khỏe','Giải trí','Gia đình','Khác']};
 let state=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{transactions:[],budget:0}}catch(e){return{transactions:[],budget:0}}}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY))||{};if(!Array.isArray(x.transactions))x.transactions=[];if(!Array.isArray(x.accounts))x.accounts=[];if(typeof x.budget!=='number')x.budget=0;return x}catch(e){return{transactions:[],budget:0,accounts:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function money(n){return new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(n||0)}
 function monthKey(d){return d.slice(0,7)}
@@ -112,15 +132,41 @@ function render(){
  document.getElementById('recentList').innerHTML=sorted.slice(0,5).map(itemHTML).join('')||'<div class="empty">Chưa có giao dịch. Hãy thêm khoản thu hoặc chi đầu tiên.</div>';
  const months=[...new Set([currentMonth(),...state.transactions.map(t=>monthKey(t.date))])].sort().reverse();
  const fm=document.getElementById('filterMonth'),old=fm.value;fm.innerHTML=months.map(x=>`<option value="${x}">${x}</option>`).join('');if(months.includes(old))fm.value=old;
- renderAll();
+ renderAll();renderAccounts();
 }
 function renderAll(){let mo=document.getElementById('filterMonth').value||currentMonth(),type=document.getElementById('filterType').value;
  let arr=state.transactions.filter(t=>monthKey(t.date)===mo&&(type==='all'||t.type===type)).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
  document.getElementById('txCount').textContent=arr.length+' giao dịch';document.getElementById('allList').innerHTML=arr.map(t=>itemHTML(t)+`<div style="text-align:right;margin-top:-5px;margin-bottom:8px"><button class="danger" onclick="deleteTx('${t.id}')">Xóa</button></div>`).join('')||'<div class="empty">Không có giao dịch trong bộ lọc này.</div>';
 }
+
+const accountTypes={cash:'Tiền mặt',bank:'Ngân hàng',savings:'Tiết kiệm',wallet:'Ví điện tử',investment:'Đầu tư',other:'Khác'};
+const accountIcons={cash:'💵',bank:'🏦',savings:'🔒',wallet:'👛',investment:'📈',other:'◈'};
+function accountBalance(a){
+ let movements=state.transactions.filter(t=>t.accountId===a.id).reduce((sum,t)=>sum+(t.type==='income'?t.amount:-t.amount),0);
+ return Number(a.openingBalance||0)+movements;
+}
+function renderAccounts(){
+ let total=state.accounts.reduce((s,a)=>s+accountBalance(a),0);
+ document.getElementById('assetTotal').textContent=money(total);
+ document.getElementById('accountList').innerHTML=state.accounts.map(a=>`<div class="account-card"><div class="account-icon">${accountIcons[a.type]||'◈'}</div><div class="account-meta"><b>${escapeHTML(a.name)}</b><small>${accountTypes[a.type]||'Khác'} · Ban đầu: ${money(a.openingBalance)}</small></div><div class="account-balance">${money(accountBalance(a))}</div><button class="danger" onclick="deleteAccount('${a.id}')">Xóa</button></div>`).join('')||'<div class="empty">Chưa có tài khoản. Nhấn “＋ Thêm” để nhập tiền mặt, ngân hàng hoặc tiết kiệm.</div>';
+ let sel=document.getElementById('txAccount');if(sel){let old=sel.value;sel.innerHTML='<option value="">Chưa gắn tài khoản</option>'+state.accounts.map(a=>`<option value="${a.id}">${escapeHTML(a.name)}</option>`).join('');if(state.accounts.some(a=>a.id===old))sel.value=old;}
+}
+function openAccountForm(){document.getElementById('accountFormCard').style.display='block';document.getElementById('accountName').value='';document.getElementById('accountOpening').value='';document.getElementById('accountType').value='cash';document.getElementById('accountName').focus();}
+function closeAccountForm(){document.getElementById('accountFormCard').style.display='none'}
+function saveAccount(){
+ let name=document.getElementById('accountName').value.trim(),type=document.getElementById('accountType').value,opening=Number(document.getElementById('accountOpening').value||0);
+ if(!name)return alert('Vui lòng nhập tên tài khoản.');
+ if(!Number.isFinite(opening)||opening<0)return alert('Số dư ban đầu không hợp lệ.');
+ state.accounts.push({id:crypto.randomUUID(),name,type,openingBalance:opening,created:Date.now()});save();closeAccountForm();alert('Đã thêm tài khoản và ghi nhận số dư ban đầu.');
+}
+function deleteAccount(id){
+ if(state.transactions.some(t=>t.accountId===id))return alert('Tài khoản đã có giao dịch liên kết. Không thể xóa để tránh sai lệch số dư.');
+ if(confirm('Xóa tài khoản này?')){state.accounts=state.accounts.filter(a=>a.id!==id);save();}
+}
+
 function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v+'View').classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='transactions')renderAll();window.scrollTo(0,0)}
-function openForm(type){document.getElementById('txType').value=type;document.getElementById('formTitle').textContent=type==='income'?'Ghi khoản thu':'Ghi khoản chi';let c=document.getElementById('category');c.innerHTML=cats[type].map(x=>`<option>${x}</option>`).join('');document.getElementById('date').value=dateNow();document.getElementById('amount').value='';document.getElementById('note').value='';showView('form')}
-document.getElementById('txForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(document.getElementById('amount').value);if(!Number.isFinite(amount)||amount<=0)return alert('Vui lòng nhập số tiền hợp lệ.');state.transactions.push({id:crypto.randomUUID(),type:document.getElementById('txType').value,amount,category:document.getElementById('category').value,date:document.getElementById('date').value,note:document.getElementById('note').value.trim(),created:Date.now()});save();showView('home')});
+function openForm(type){document.getElementById('txType').value=type;document.getElementById('formTitle').textContent=type==='income'?'Ghi khoản thu':'Ghi khoản chi';let c=document.getElementById('category');c.innerHTML=cats[type].map(x=>`<option>${x}</option>`).join('');document.getElementById('date').value=dateNow();document.getElementById('amount').value='';document.getElementById('note').value='';renderAccounts();showView('form')}
+document.getElementById('txForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(document.getElementById('amount').value);if(!Number.isFinite(amount)||amount<=0)return alert('Vui lòng nhập số tiền hợp lệ.');state.transactions.push({id:crypto.randomUUID(),type:document.getElementById('txType').value,amount,category:document.getElementById('category').value,date:document.getElementById('date').value,note:document.getElementById('note').value.trim(),accountId:document.getElementById('txAccount').value||null,created:Date.now()});save();showView('home')});
 function deleteTx(id){if(confirm('Xóa giao dịch này?')){state.transactions=state.transactions.filter(t=>t.id!==id);save()}}
 function saveBudget(){let n=Number(document.getElementById('budgetInput').value);if(n<0||!Number.isFinite(n))return alert('Ngân sách không hợp lệ.');state.budget=n;save();alert('Đã lưu ngân sách tháng.')}
 function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hung-finance-backup-'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href)}

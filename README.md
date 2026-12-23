@@ -29,3 +29,10 @@ Mở `index.html` bằng trình duyệt để thử giao diện và các chức 
 ## Quy tắc tính
 Số dư tháng = Tổng thu trong tháng - Tổng chi trong tháng.
 Đây là dòng tiền ròng trong tháng, không phải tổng tài sản ròng của người dùng.
+
+
+## Phiên bản 1.1
+- Thêm mục Tài khoản & tài sản.
+- Nhập số dư ban đầu cho tiền mặt, ngân hàng, tiết kiệm, ví điện tử, đầu tư và tài sản khác.
+- Tổng số dư được tính từ số dư ban đầu cộng/trừ các giao dịch mới gắn với tài khoản.
+- Dữ liệu cũ được giữ nguyên khi cập nhật cùng website/origin và cùng khóa localStorage.
