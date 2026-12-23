@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HUNG FINANCE">
+<link rel="manifest" href="manifest.webmanifest">
+<title>HUNG FINANCE</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#182230;--muted:#788394;--line:#e8ecf1;--navy:#14243a;--gold:#c7a56a;--green:#16845b;--red:#d34e58;--shadow:0 10px 28px rgba(20,36,58,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;padding-bottom:92px}
+header{background:linear-gradient(145deg,#101c2d,#1c304a);color:white;padding:calc(env(safe-area-inset-top) + 20px) 20px 24px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:12px;letter-spacing:2.2px;color:#d7c19c;font-weight:700}.month{font-size:13px;color:#d3dbe5;margin-top:6px}
+h1{font-size:27px;letter-spacing:-.7px;margin:20px 0 4px;font-weight:700}.balance-label{font-size:12px;color:#b9c4d1}.balance{font-size:32px;font-weight:750;letter-spacing:-1px;margin:6px 0 20px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#ffffff12;border:1px solid #ffffff18;border-radius:16px;padding:13px}.stat small{display:block;color:#c2cbd6;font-size:11px;margin-bottom:7px}.stat strong{font-size:17px}
+main{padding:18px 16px;max-width:650px;margin:auto}.section-head{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 12px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.card{background:var(--card);border-radius:19px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}.budget-row{display:flex;justify-content:space-between;align-items:center;font-size:13px}.bar{height:8px;background:#edf0f4;border-radius:20px;overflow:hidden;margin-top:11px}.bar span{display:block;height:100%;background:var(--gold);border-radius:20px;width:0}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick button{border:0;border-radius:16px;padding:15px 12px;font-size:14px;font-weight:650}.income{background:#e8f5ef;color:#14744f}.expense{background:#fff0f0;color:#bf3e4a}
+.tx{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.ico{width:42px;height:42px;border-radius:14px;background:#f1f3f7;display:grid;place-items:center;font-size:19px}.txinfo{flex:1;min-width:0}.txinfo b{font-size:14px;display:block}.txinfo small{font-size:11px;color:var(--muted)}.amount{font-size:14px;font-weight:700;white-space:nowrap}.plus{color:var(--green)}.minus{color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(env(safe-area-inset-bottom) + 8px);z-index:4}nav button{border:0;background:none;color:#8993a1;font-size:10px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:62px}nav button.active{color:var(--navy);font-weight:700}nav .ni{font-size:19px}
+.view{display:none}.view.active{display:block}
+button{cursor:pointer;font-family:inherit}.primary{background:var(--navy);color:#fff;border:0;border-radius:13px;padding:13px 16px;font-weight:650;width:100%}
+label{font-size:12px;color:#647184;display:block;margin:12px 0 6px}input,select{width:100%;padding:13px 12px;border:1px solid #e0e5eb;border-radius:12px;background:#fff;color:var(--ink);font-size:15px;outline:none}input:focus,select:focus{border-color:#9a835f}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;margin-top:16px}.secondary{background:#eef1f5;color:#344054;border:0;border-radius:12px;padding:13px;flex:1;font-weight:600}
+.pill{font-size:11px;background:#f4f0e8;color:#8b7047;padding:5px 9px;border-radius:20px}.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13px}
+.toolbar{display:flex;gap:8px;margin-bottom:12px}.toolbar>*{flex:1}
+.danger{color:var(--red);background:#fff0f0;border:0;border-radius:10px;padding:8px 10px;font-size:12px}
+.notice{font-size:11px;line-height:1.5;color:#7b8796;background:#f7f8fa;padding:12px;border-radius:12px;margin-top:12px}
+@media(min-width:600px){main{padding-top:24px}.balance{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">HUNG FINANCE</div><div class="month" id="monthLabel"></div></div><div style="font-size:24px">◈</div></div>
+ <div class="balance-label">SỐ DƯ THU CHI TRONG THÁNG</div><h1 class="balance" id="netBalance">0 ₫</h1>
+ <div class="stats"><div class="stat"><small>↗ TỔNG THU</small><strong id="totalIncome">0 ₫</strong></div><div class="stat"><small>↘ TỔNG CHI</small><strong id="totalExpense">0 ₫</strong></div></div>
+</header>
+<main>
+ <section class="view active" id="homeView">
+  <div class="section-head"><h2>Tổng quan</h2><span class="pill" id="monthPill"></span></div>
+  <div class="card"><div class="budget-row"><b>Ngân sách chi tiêu</b><b id="budgetText">Chưa thiết lập</b></div><div class="bar"><span id="budgetBar"></span></div><div class="muted" id="budgetHint" style="margin-top:8px">Thiết lập ngân sách tháng để theo dõi giới hạn chi tiêu.</div></div>
+  <div class="section-head"><h2>Thêm giao dịch nhanh</h2></div>
+  <div class="quick"><button class="income" onclick="openForm('income')">＋ Ghi khoản thu</button><button class="expense" onclick="openForm('expense')">－ Ghi khoản chi</button></div>
+  <div class="section-head" style="margin-top:24px"><h2>Giao dịch gần đây</h2><button class="muted" style="border:0;background:none" onclick="showView('transactions')">Xem tất cả →</button></div>
+  <div class="card" id="recentList"></div>
+ </section>
+ <section class="view" id="formView">
+  <div class="section-head"><h2 id="formTitle">Thêm giao dịch</h2><span class="pill">Ghi nhận</span></div>
+  <div class="card">
+   <form id="txForm">
+    <input type="hidden" id="txType" value="expense">
+    <label>Số tiền (VNĐ)</label><input id="amount" type="number" min="1" step="1000" placeholder="Ví dụ: 150000" required>
+    <div class="form-grid"><div><label>Danh mục</label><select id="category"></select></div><div><label>Ngày</label><input id="date" type="date" required></div></div>
+    <label>Nội dung</label><input id="note" maxlength="80" placeholder="Ví dụ: Ăn trưa, tiền xăng...">
+    <div class="actions"><button type="button" class="secondary" onclick="showView('home')">Hủy</button><button class="primary" style="flex:2" type="submit">Lưu giao dịch</button></div>
+   </form>
+  </div>
+ </section>
+ <section class="view" id="transactionsView">
+  <div class="section-head"><h2>Lịch sử giao dịch</h2><span class="muted" id="txCount"></span></div>
+  <div class="toolbar"><select id="filterMonth" aria-label="Lọc tháng"></select><select id="filterType" aria-label="Lọc loại"><option value="all">Tất cả</option><option value="income">Khoản thu</option><option value="expense">Khoản chi</option></select></div>
+  <div class="card" id="allList"></div>
+ </section>
+ <section class="view" id="settingsView">
+  <div class="section-head"><h2>Cài đặt tài chính</h2></div>
+  <div class="card">
+   <b>Ngân sách chi tiêu tháng</b><label>Giới hạn chi tiêu (VNĐ)</label><input id="budgetInput" type="number" min="0" step="100000" placeholder="Ví dụ: 12000000">
+   <button class="primary" style="margin-top:12px" onclick="saveBudget()">Lưu ngân sách</button>
+  </div>
+  <div class="card">
+   <b>Dữ liệu cá nhân</b><p class="muted">Dữ liệu được lưu trên trình duyệt của thiết bị này. Không tự đồng bộ lên máy chủ.</p>
+   <div class="actions"><button class="secondary" onclick="exportData()">Xuất bản sao lưu</button><button class="secondary" onclick="document.getElementById('importFile').click()">Nhập dữ liệu</button></div>
+   <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)">
+   <div class="notice">Khuyến nghị: xuất bản sao lưu định kỳ. Khi xóa dữ liệu Safari hoặc đổi thiết bị, dữ liệu lưu cục bộ có thể mất. Bản MVP không kết nối ngân hàng và không tự đọc SMS.</div>
+  </div>
+  <div class="card"><b>Về HUNG FINANCE</b><p class="muted">Phiên bản MVP 1.0 · Quản lý thu chi cá nhân ngoại tuyến.</p><button class="danger" onclick="clearData()">Xóa toàn bộ dữ liệu</button></div>
+ </section>
+</main>
+<nav>
+ <button class="active" data-view="home" onclick="showView('home')"><span class="ni">⌂</span>Tổng quan</button>
+ <button data-view="transactions" onclick="showView('transactions')"><span class="ni">▤</span>Giao dịch</button>
+ <button data-view="form" onclick="openForm('expense')"><span class="ni">＋</span>Thêm mới</button>
+ <button data-view="settings" onclick="showView('settings')"><span class="ni">⚙</span>Cài đặt</button>
+</nav>
+<script>
+const KEY='hung_finance_v1';
+const cats={income:['Lương','Thưởng','Thu nhập khác'],expense:['Ăn uống','Di chuyển','Mua sắm','Hóa đơn','Nhà ở','Sức khỏe','Giải trí','Gia đình','Khác']};
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{transactions:[],budget:0}}catch(e){return{transactions:[],budget:0}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function money(n){return new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(n||0)}
+function monthKey(d){return d.slice(0,7)}
+function currentMonth(){return new Date().toISOString().slice(0,7)}
+function dateNow(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function monthTransactions(){return state.transactions.filter(t=>monthKey(t.date)===currentMonth())}
+function totals(arr){return arr.reduce((a,t)=>{a[t.type]+=t.amount;return a},{income:0,expense:0})}
+function itemHTML(t){return `<div class="tx"><div class="ico">${t.type==='income'?'↗':iconFor(t.category)}</div><div class="txinfo"><b>${escapeHTML(t.note||t.category)}</b><small>${escapeHTML(t.category)} · ${t.date}</small></div><div class="amount ${t.type==='income'?'plus':'minus'}">${t.type==='income'?'+':'−'}${money(t.amount)}</div></div>`}
+function iconFor(c){return ({'Ăn uống':'☕','Di chuyển':'🚗','Mua sắm':'🛍️','Hóa đơn':'🧾','Nhà ở':'⌂','Sức khỏe':'♡','Giải trí':'♫','Gia đình':'♧'})[c]||'•'}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const m=monthTransactions(),s=totals(m),net=s.income-s.expense;
+ document.getElementById('monthLabel').textContent=new Intl.DateTimeFormat('vi-VN',{month:'long',year:'numeric'}).format(new Date());
+ document.getElementById('monthPill').textContent=new Intl.DateTimeFormat('vi-VN',{month:'short',year:'numeric'}).format(new Date());
+ document.getElementById('netBalance').textContent=money(net);document.getElementById('totalIncome').textContent=money(s.income);document.getElementById('totalExpense').textContent=money(s.expense);
+ let pct=state.budget?Math.min(100,s.expense/state.budget*100):0;
+ document.getElementById('budgetText').textContent=state.budget?`${money(s.expense)} / ${money(state.budget)}`:'Chưa thiết lập';
+ document.getElementById('budgetBar').style.width=pct+'%';document.getElementById('budgetHint').textContent=state.budget?(s.expense>state.budget?'Bạn đã vượt ngân sách '+money(s.expense-state.budget):'Còn lại '+money(state.budget-s.expense)+' · Đã sử dụng '+Math.round(pct)+'%'):'Thiết lập ngân sách tháng trong mục Cài đặt.';
+ let sorted=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.created-b.created);
+ document.getElementById('recentList').innerHTML=sorted.slice(0,5).map(itemHTML).join('')||'<div class="empty">Chưa có giao dịch. Hãy thêm khoản thu hoặc chi đầu tiên.</div>';
+ const months=[...new Set([currentMonth(),...state.transactions.map(t=>monthKey(t.date))])].sort().reverse();
+ const fm=document.getElementById('filterMonth'),old=fm.value;fm.innerHTML=months.map(x=>`<option value="${x}">${x}</option>`).join('');if(months.includes(old))fm.value=old;
+ renderAll();
+}
+function renderAll(){let mo=document.getElementById('filterMonth').value||currentMonth(),type=document.getElementById('filterType').value;
+ let arr=state.transactions.filter(t=>monthKey(t.date)===mo&&(type==='all'||t.type===type)).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+ document.getElementById('txCount').textContent=arr.length+' giao dịch';document.getElementById('allList').innerHTML=arr.map(t=>itemHTML(t)+`<div style="text-align:right;margin-top:-5px;margin-bottom:8px"><button class="danger" onclick="deleteTx('${t.id}')">Xóa</button></div>`).join('')||'<div class="empty">Không có giao dịch trong bộ lọc này.</div>';
+}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v+'View').classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='transactions')renderAll();window.scrollTo(0,0)}
+function openForm(type){document.getElementById('txType').value=type;document.getElementById('formTitle').textContent=type==='income'?'Ghi khoản thu':'Ghi khoản chi';let c=document.getElementById('category');c.innerHTML=cats[type].map(x=>`<option>${x}</option>`).join('');document.getElementById('date').value=dateNow();document.getElementById('amount').value='';document.getElementById('note').value='';showView('form')}
+document.getElementById('txForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(document.getElementById('amount').value);if(!Number.isFinite(amount)||amount<=0)return alert('Vui lòng nhập số tiền hợp lệ.');state.transactions.push({id:crypto.randomUUID(),type:document.getElementById('txType').value,amount,category:document.getElementById('category').value,date:document.getElementById('date').value,note:document.getElementById('note').value.trim(),created:Date.now()});save();showView('home')});
+function deleteTx(id){if(confirm('Xóa giao dịch này?')){state.transactions=state.transactions.filter(t=>t.id!==id);save()}}
+function saveBudget(){let n=Number(document.getElementById('budgetInput').value);if(n<0||!Number.isFinite(n))return alert('Ngân sách không hợp lệ.');state.budget=n;save();alert('Đã lưu ngân sách tháng.')}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hung-finance-backup-'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.transactions)||typeof x.budget!=='number')throw Error();if(confirm('Nhập dữ liệu sẽ thay thế dữ liệu hiện tại. Tiếp tục?')){state=x;save();alert('Đã nhập dữ liệu.')}}catch(err){alert('Tệp sao lưu không hợp lệ.')}};r.readAsText(f);e.target.value=''}
+function clearData(){if(confirm('Bạn chắc chắn muốn xóa toàn bộ giao dịch và ngân sách? Hành động này không thể hoàn tác.')){state={transactions:[],budget:0};save();document.getElementById('budgetInput').value=''}}
+document.getElementById('filterMonth').addEventListener('change',renderAll);document.getElementById('filterType').addEventListener('change',renderAll);
+document.getElementById('budgetInput').value=state.budget||'';render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
